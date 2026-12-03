@@ -11,25 +11,38 @@ public class Trap : MonoBehaviour {
 
     private void OnTriggerEnter(Collider other) {
         var characterMover = other.GetComponent<ICharacterMover>();
-        characterMover.Health--;
 
         trap.HandleCharacterEnter(characterMover, trapType);
     }
 }
 
-public enum TrapType { Player, NPC }
+public enum TrapType { Player, NPC, Spike, Vines, Reset }
 
 public class TrapInternal {
     public void HandleCharacterEnter(ICharacterMover characterMover, TrapType trapType) {
         if (characterMover.IsPlayer) {
             if (trapType == TrapType.Player) {
-                characterMover.Health--;
+                characterMover.Health++;
+                return;
             }
         }
-        else {
-            if (trapType == TrapType.NPC) {
-                characterMover.Health--;
-            }
+
+        if (trapType == TrapType.NPC) {
+            characterMover.Health--;
+            return;
         }
+
+        if (trapType == TrapType.Spike) {
+            characterMover.Health -= 10;
+            return;
+        }
+       
+        if (trapType == TrapType.Reset) {
+            characterMover.Health = 0;
+            characterMover.Speed = 50;
+            return;
+        }
+
+        characterMover.Speed *= 2;
     }
 }
